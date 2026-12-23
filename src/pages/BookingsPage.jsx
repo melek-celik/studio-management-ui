@@ -2,61 +2,72 @@ import { useState } from "react";
 import PageHeader from "../components/PageHeader.jsx";
 import DataTable from "../components/DataTable.jsx";
 import Avatar from "../components/Avatar.jsx";
+import Badge from "../components/Badge.jsx";
+import ApiBoundary from "../components/ApiBoundary.jsx";
+import ConfirmModal from "../components/ConfirmModal.jsx";
 import Icon from "../components/Icon.jsx";
-import { BookingModal } from "../components/Forms.jsx";
+import { RegistrationFormModal } from "../components/ApiForms.jsx";
+import { api } from "../api.js";
+import useApiData from "../hooks/useApiData.js";
 import useStudio from "../state/useStudio.js";
-import { DAYS_SHORT, statusTone, toneByIndex } from "../utils/format.js";
+import { toneByIndex } from "../utils/format.js";
 
-const STATUSES = ["Onaylı", "Katıldı", "Beklemede", "İptal"];
+const longDay = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short" });
+const STATUS = { Registered: ["Kayıtlı", "mint"], Waitlisted: ["Bekleme listesinde", "amber"] };
 
+// GET /api/registrations. Yeni kayıt: POST /api/registrations. Kayıt silme: DELETE /api/sessions/{sessionId}/members/{memberId}
+// Yalnızca üye-oturum bağı silinir; üye ve oturum kayıtları yerinde kalır.
 export default function BookingsPage() {
-  const { bookings, setBookingStatus, members } = useStudio();
-  const [status, setStatus] = useState("Tümü");
-  const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(12);
+  const { notify } = useStudio();
+  const res = useApiData(() => api.registrations());
   const [modal, setModal] = useState(false);
-
-  const rows = bookings.filter(
-    (b) => (status === "Tümü" || b.status === status) && b.memberName.toLocaleLowerCase("tr-TR").includes(query.toLocaleLowerCase("tr-TR")),
-  );
-
-  const columns = [
-    { key: "m", header: "Üye", render: (b) => (
-      <span className="person"><Avatar name={b.memberName} tone={toneByIndex(members.findIndex((m) => m.id === b.memberId))} /><strong>{b.memberName}</strong></span>
-    ) },
-    { key: "l", header: "Ders", render: (b) => <span className={`lesson-tag tone-${b.lessonTone}`}><i className="dot" />{b.lesson}</span> },
-    { key: "t", header: "Gün / saat", render: (b) => `${DAYS_SHORT[b.day]} ${b.time}` },
-    { key: "r", header: "Salon", render: (b) => b.room },
-    { key: "s", header: "Durum", render: (b) => (
-      <select className={`status-select tone-${statusTone[b.status]}`} value={b.status} onChange={(e) => setBookingStatus(b.id, e.target.value)} aria-label="Durum">
-        {STATUSES.map((s) => <option key={s}>{s}</option>)}
-      </select>
-    ) },
-  ];
+  const [removing, setRemoving] = useState(null);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("Tümü");
 
   return (
     <>
-      <PageHeader tone="mint" eyebrow="Günlük işler" title="Ders Kayıtları" text="Hangi üyenin hangi derse kayıtlı olduğunu görün, durumu anında değiştirin."
+      <PageHeader tone="mint" eyebrow="Günlük işler" title="Ders Kayıtları" text="Hangi üyenin hangi oturuma kayıtlı olduğunu görün; yanlış kaydı kaldırın."
         actions={<button type="button" className="btn btn-primary" onClick={() => setModal(true)}><Icon name="plus" size={18} />Yeni kayıt</button>} />
-
       <section className="card">
         <div className="filters">
-          <label className="search"><Icon name="search" size={18} /><input value={query} onChange={(e) => { setQuery(e.target.value); setLimit(12); }} placeholder="Üye ara…" /></label>
+          <label className="search"><Icon name="search" size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Üye ara…" /></label>
           <div className="tabs tabs-inline">
-            {["Tümü", ...STATUSES].map((s) => (
-              <button key={s} type="button" className={status === s ? "tab active" : "tab"} onClick={() => { setStatus(s); setLimit(12); }}>
-                {s}<span>{s === "Tümü" ? bookings.length : bookings.filter((b) => b.status === s).length}</span>
+            {[["Tümü", "Tümü"], ["Registered", "Kayıtlı"], ["Waitlisted", "Bekleme"]].map(([key, label]) => (
+              <button key={key} type="button" className={status === key ? "tab active" : "tab"} onClick={() => setStatus(key)}>
+                {label}<span>{key === "Tümü" ? (res.data?.length ?? 0) : (res.data?.filter((r) => r.status === key).length ?? 0)}</span>
               </button>
             ))}
           </div>
         </div>
-        <DataTable columns={columns} rows={rows.slice(0, limit)} emptyTitle="Kayıt bulunamadı" />
-        {rows.length > limit && (
-          <div className="more"><button type="button" className="btn btn-ghost" onClick={() => setLimit(limit + 12)}>Daha fazla göster ({rows.length - limit})</button></div>
-        )}
+        <ApiBoundary res={res}>
+          {(all) => {
+            const rows = all.filter((r) => (status === "Tümü" || r.status === status) && r.member.toLocaleLowerCase("tr-TR").includes(query.toLocaleLowerCase("tr-TR")))
+              .map((r) => ({ ...r, id: `${r.sessionId}-${r.memberId}` }));
+            const columns = [
+              { key: "m", header: "Üye", render: (r) => <span className="person"><Avatar name={r.member} tone={toneByIndex(r.memberId)} /><a className="name-btn" href={`#members/${r.memberId}`}>{r.member}</a></span> },
+              { key: "l", header: "Ders", render: (r) => r.lesson },
+              { key: "t", header: "Tarih / saat", render: (r) => `${longDay(r.date)} ${r.time.replace(".", ":")}` },
+              { key: "r", header: "Salon", render: (r) => r.room },
+              { key: "s", header: "Durum", render: (r) => <Badge tone={STATUS[r.status][1]}>{STATUS[r.status][0]}</Badge> },
+              { key: "a", header: "", render: (r) => <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(r)}>Kaydı kaldır</button> },
+            ];
+            return (
+              <>
+                <p className="muted list-count">{rows.length} kayıt listeleniyor</p>
+                <DataTable columns={columns} rows={rows} emptyTitle="Ders kaydı yok" emptyText="Yeni kayıt ekleyerek üyeleri oturumlara yazdırın." />
+              </>
+            );
+          }}
+        </ApiBoundary>
       </section>
-
-      {modal && <BookingModal onClose={() => setModal(false)} />}
+      {modal && <RegistrationFormModal onClose={() => setModal(false)} onSaved={res.reload} />}
+      {removing && (
+        <ConfirmModal title="Ders kaydı kaldırılsın mı?" confirmLabel="Kaydı kaldır"
+          text={`${removing.member} · ${removing.lesson} · ${longDay(removing.date)}. Üye ve oturum silinmez; yalnızca bu kayıt kalkar.`}
+          onConfirm={async () => { await api.unregister(removing.sessionId, removing.memberId); notify("Ders kaydı kaldırıldı", "coral"); res.reload(); }}
+          onClose={() => setRemoving(null)} />
+      )}
     </>
   );
 }
