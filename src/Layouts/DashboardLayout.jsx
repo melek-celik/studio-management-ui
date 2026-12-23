@@ -2,7 +2,6 @@ import SideBar from "../components/Sidebar.jsx";
 import Toolbar from "../components/Toolbar.jsx";
 import AppFooter from "../components/AppFooter.jsx";
 import Toasts from "../components/Toasts.jsx";
-import MemberDrawer from "../components/MemberDrawer.jsx";
 import useSpotlight from "../hooks/useSpotlight.js";
 
 // Layout dış çerçeveyi bilir: menü + üst çubuk + içerik + alt bilgi.
@@ -17,7 +16,6 @@ export default function DashboardLayout({ children, route }) {
         <main>{children}</main>
         <AppFooter />
       </div>
-      <MemberDrawer />
       <Toasts />
     </div>
   );

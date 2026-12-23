@@ -218,7 +218,7 @@ td small { display: block; }
 .more { display: flex; justify-content: center; padding-top: 16px; }
 
 /* ---------- Kart ızgaraları (Salon, Eğitmen, Ders türü, Şube) ---------- */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 20px; }
 .info-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 24px;
   background: var(--surface);
@@ -460,20 +460,34 @@ kbd { padding: 2px 8px; border-radius: 7px; border: 1px solid var(--border); bac
 .view-switch button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; font-size: 0.86rem; color: var(--muted); transition: all 0.2s; }
 .view-switch button.active { background: linear-gradient(135deg, var(--btn-from), var(--btn-to)); color: var(--on-accent); box-shadow: 0 6px 16px color-mix(in srgb, var(--btn-to) 32%, transparent); }
 
-.week { display: grid; grid-template-columns: repeat(7, minmax(172px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; }
-.week-col { display: flex; flex-direction: column; gap: 10px; }
-.week-head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); font-weight: 700; }
-.week-col.today .week-head { background: linear-gradient(135deg, var(--btn-from), var(--btn-to)); border-color: transparent; color: var(--on-accent); box-shadow: 0 10px 24px color-mix(in srgb, var(--btn-to) 32%, transparent); }
-.week-col.today .week-head small { color: rgba(255, 255, 255, 0.8); }
+/* Haftalık takvim: 7 eşit sütun; her gün aynı yükseklikte bir panel, başlıklar ortalı ve eşit */
+.week { display: grid; grid-template-columns: repeat(7, minmax(148px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.week-col {
+  display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 20px; scroll-snap-align: start;
+  background: color-mix(in srgb, var(--surface) 55%, transparent); border: 1px solid var(--border);
+}
+.week-head {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 62px;
+  padding: 10px 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); text-align: center; font-weight: 700;
+}
+.week-head small { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.week-col.today { border-color: color-mix(in srgb, var(--btn-to) 55%, transparent); box-shadow: 0 10px 28px color-mix(in srgb, var(--btn-to) 18%, transparent); }
+.week-col.today .week-head { background: linear-gradient(135deg, var(--btn-from), var(--btn-to)); border-color: transparent; color: var(--on-accent); }
+.week-col.today .week-head small { color: rgba(255, 255, 255, 0.85); }
 .slot {
-  display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; background: var(--t-soft);
+  display: flex; flex-direction: column; gap: 4px; min-height: 124px; padding: 12px 13px; border-radius: 16px; background: var(--t-soft);
   border: 1px solid color-mix(in srgb, var(--t) 28%, transparent); border-left: 3px solid var(--t);
   transition: transform 0.2s var(--ease); animation: page-in 0.45s var(--ease) both;
 }
 .slot:hover { transform: translateY(-3px); }
+.slot strong { font-size: 0.94rem; line-height: 1.25; overflow-wrap: anywhere; }
+.slot small { color: var(--muted); }
 .slot-time { font-size: 0.8rem; font-weight: 800; color: var(--t-ink); font-variant-numeric: tabular-nums; }
-.slot .meter-wrap { margin-top: 6px; min-width: 0; }
-.week-empty { padding: 18px 8px; text-align: center; font-size: 0.85rem; color: var(--faint); }
+.slot .meter-wrap { margin-top: auto; padding-top: 8px; min-width: 0; }
+.week-empty {
+  display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 12px; border-radius: 14px;
+  border: 1px dashed var(--border); text-align: center; font-size: 0.82rem; color: var(--faint);
+}
 
 /* Isı haritası */
 .heat-note { margin: -6px 0 16px; }
@@ -505,7 +519,7 @@ kbd { padding: 2px 8px; border-radius: 7px; border: 1px solid var(--border); bac
 .steps li div { display: flex; flex-direction: column; line-height: 1.35; }
 .step-no { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--t-soft); color: var(--t-ink); font-weight: 800; border: 1px solid color-mix(in srgb, var(--t) 40%, transparent); }
 
-.wait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 22px; }
+.wait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 22px; }
 .wait-card { display: flex; flex-direction: column; gap: 14px; animation: page-in 0.5s var(--ease) both; }
 .wait-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .wait-top h3 { font-size: 1.25rem; letter-spacing: -0.02em; margin: 6px 0 2px; }
@@ -818,3 +832,25 @@ input:focus, select:focus { border-color: var(--violet); box-shadow: 0 0 0 3px v
 :root[data-theme="light"] .heat-cell.has.l4 { color: #0d2b20; }
 .heat-scale { display: flex; gap: 4px; }
 .heat-scale .heat-cell { width: 28px; height: 14px; border-radius: 5px; animation: none; transform: none; }
+
+/* Raporlar: bölüm başlığı */
+.section-title { margin: 28px 0 12px; font-size: 1.15rem; }
+
+/* Mobil: geniş görseller kendi içinde yatay kaydırılır, sayfa taşmaz */
+.heat { min-width: 520px; }
+.heat-scroll { overflow-x: auto; padding-bottom: 6px; }
+
+/* Telefonda tablolar: satır = bir kart, her hücre "başlık: değer" olarak alt alta (yana kaydırma gerekmez) */
+@media (max-width: 700px) {
+  table { min-width: 0; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody { display: flex; flex-direction: column; gap: 12px; }
+  tr { padding: 6px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+  td { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; white-space: normal; text-align: right; border-bottom: 1px dashed var(--border); }
+  td:last-child { border-bottom: 0; }
+  td::before { content: attr(data-label); flex: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); text-align: left; }
+  td[data-label=""]::before { content: none; }
+  td[data-label=""] { justify-content: flex-end; }
+  td .person { justify-content: flex-end; }
+}

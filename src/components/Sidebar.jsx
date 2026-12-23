@@ -1,12 +1,10 @@
 import { navGroups } from "../data/navigation.js";
 import { studio } from "../data/studioData.js";
-import useStudio from "../state/useStudio.js";
 import Icon from "./Icon.jsx";
 import Logo from "./Logo.jsx";
 
 // Ortak menü: tüm sayfalarda aynı kalır. Yeni sayfa için data/navigation.js düzenlenir.
 export default function Sidebar({ route }) {
-  const { waitlist } = useStudio();
   return (
     <nav className="sidebar" aria-label="Panel">
       <a className="brand" href="#home">
@@ -25,7 +23,6 @@ export default function Sidebar({ route }) {
               aria-current={route === item.id ? "page" : undefined}>
               <span className="nav-icon"><Icon name={item.icon} size={18} /></span>
               {item.label}
-              {item.id === "waitlist" && waitlist.length > 0 && <span className="nav-count">{waitlist.length}</span>}
             </a>
           ))}
         </div>
