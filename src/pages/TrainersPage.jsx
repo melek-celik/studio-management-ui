@@ -4,7 +4,7 @@ import ApiBoundary from "../components/ApiBoundary.jsx";
 import ConfirmModal from "../components/ConfirmModal.jsx";
 import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
-import { TrainerCreateModal, TrainerFeeModal } from "../components/ApiForms.jsx";
+import { TrainerFormModal } from "../components/ApiForms.jsx";
 import { api } from "../api.js";
 import useApiData from "../hooks/useApiData.js";
 import useStudio from "../state/useStudio.js";
@@ -17,7 +17,7 @@ const money = (n) => n.toLocaleString("tr-TR", { style: "currency", currency: "T
 export default function TrainersPage() {
   const { notify } = useStudio();
   const [edit, setEdit] = useState(null);
-  const [modal, setModal] = useState(false);
+  const [modal, setModal] = useState(false); // yeni eğitmen
   const [removing, setRemoving] = useState(null);
   const res = useApiData(async () => {
     const [trainers, sessions] = await Promise.all([api.trainers(), api.sessions()]);
@@ -40,7 +40,7 @@ export default function TrainersPage() {
                 <h3>{t.name}</h3>
                 <dl className="facts"><div><dt>Saatlik ücret</dt><dd>{money(t.hourlyFee)}</dd></div></dl>
                 <div className="card-actions">
-                  <button type="button" className="btn btn-soft btn-sm" onClick={() => setEdit(t)}>Ücreti düzenle</button>
+                  <button type="button" className="btn btn-soft btn-sm" onClick={() => setEdit(t)}>Düzenle</button>
                   <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(t)}>Sil</button>
                 </div>
               </article>
@@ -49,10 +49,10 @@ export default function TrainersPage() {
           </section>
         )}
       </ApiBoundary>
-      {modal && <TrainerCreateModal onClose={() => setModal(false)} onSaved={res.reload} />}
-      {edit && <TrainerFeeModal trainer={edit} fee={edit.hourlyFee} onClose={() => setEdit(null)} onSaved={res.reload} />}
+      {modal && <TrainerFormModal onClose={() => setModal(false)} onSaved={res.reload} />}
+      {edit && <TrainerFormModal trainer={edit} onClose={() => setEdit(null)} onSaved={res.reload} />}
       {removing && (
-        <ConfirmModal title={`${removing.name} silinsin mi?`} text="Bu işlem geri alınamaz (DELETE /api/trainers/{id})."
+        <ConfirmModal title={`${removing.name} silinsin mi?`} text="Bu işlem geri alınamaz."
           onConfirm={async () => { await api.deleteTrainer(removing.id); notify(`${removing.name} silindi`, "coral"); res.reload(); }}
           onClose={() => setRemoving(null)} />
       )}
