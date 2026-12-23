@@ -31,10 +31,11 @@ export default function MembersPage() {
           const columns = [
             { key: "id", header: "No", render: (m) => <span className="muted">#{m.id}</span> },
             { key: "name", header: "Üye", render: (m) => (
-              <span className="person"><Avatar name={m.name} tone={toneByIndex(members.indexOf(m))} /><span><button type="button" className="name-btn" onClick={() => setModal(m)}>{m.name}</button></span></span>
+              <span className="person"><Avatar name={m.name} tone={toneByIndex(members.indexOf(m))} /><span><a className="name-btn" href={`#members/${m.id}`}>{m.name}</a></span></span>
             ) },
             { key: "act", header: "", render: (m) => (
               <span className="row-actions">
+                <a className="btn btn-ghost btn-sm" href={`#members/${m.id}`}>Detay</a>
                 <button type="button" className="btn btn-soft btn-sm" onClick={() => setModal(m)}>Düzenle</button>
                 <button type="button" className="btn btn-danger btn-sm" onClick={() => setRemoving(m)}>Sil</button>
               </span>
@@ -60,7 +61,7 @@ export default function MembersPage() {
       {modal === "new" && <MemberCreateModal onClose={() => setModal(null)} onSaved={res.reload} />}
       {modal && modal !== "new" && <MemberDetailModal member={modal} onClose={() => setModal(null)} onSaved={res.reload} onDelete={(m) => { setModal(null); setRemoving(m); }} />}
       {removing && (
-        <ConfirmModal title={`${removing.name} silinsin mi?`} text="Üyenin ders kayıtları ve aidat kayıtları da silinir. Bu işlem geri alınamaz (DELETE /api/members/{id})."
+        <ConfirmModal title={`${removing.name} silinsin mi?`} text="Üyenin ders kayıtları ve aidat kayıtları da silinir. Bu işlem geri alınamaz."
           onConfirm={async () => { await api.deleteMember(removing.id); notify(`${removing.name} silindi`, "coral"); res.reload(); }}
           onClose={() => setRemoving(null)} />
       )}

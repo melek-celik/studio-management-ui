@@ -14,6 +14,7 @@ import LessonTypesPage from './pages/LessonTypesPage.jsx';
 import EquipmentPage from './pages/EquipmentPage.jsx';
 import AnnouncementsPage from './pages/AnnouncementsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
+import MemberDetailPage from './pages/MemberDetailPage.jsx';
 
 // URL'deki #adres hangi sayfanın gösterileceğini belirler.
 const pages = {
@@ -32,10 +33,11 @@ const pages = {
 };
 
 export default function App() {
-  const route = useHashRoute();
-  const current = route in pages ? route : 'home';
+  const { name, param } = useHashRoute();
+  const current = name in pages ? name : 'home';
   const Page = pages[current];
-  const content = <Page />;
+  // #members/5 adresi üye detay sayfasını açar; memberId URL'deki "5" değerinden gelir (useHashRoute).
+  const content = current === 'members' && param ? <MemberDetailPage memberId={Number(param)} /> : <Page />;
 
   return (
     <StudioProvider>
