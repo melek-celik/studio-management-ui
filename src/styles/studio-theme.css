@@ -1,0 +1,91 @@
+/* Renk ve tipografi tanımları. Rengi değiştirmek için sadece bu dosya açılır.
+   Tasarım fikri: "gece botanik". Orta ton lacivert zemin, dört köşede eşit mor / gül / adaçayı / mavi ışık,
+   ana renk adaçayı yeşili, ikinci renk pudra gülü. İmza geçiş: adaçayı → mor → gül.
+   Anlam renkleri ayrıca: yeşil = iyi, amber = dikkat, kırmızı = sorun. */
+:root {
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --display: var(--serif);
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+
+  --t: var(--accent); --t-soft: var(--accent-soft); --t-ink: var(--accent-ink);
+
+  /* İmza geçiş: logo, düğmeler, vurgu çizgileri */
+  --signature: linear-gradient(135deg, #72c8a6 0%, #9482e6 52%, #ee9ab6 100%);
+}
+
+/* ============ KOYU (varsayılan): orta ton lacivert zemin, dört köşede eşit renk ============
+   Sol üst mor, sağ üst pudra gülü, sol alt adaçayı, sağ alt lacivert-mavi. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3f1fc;
+  --muted: #b9b8de;
+  --faint: #8a89b8;
+  --bg: #0a0e2c;
+  --bg-image: none; /* düz zemin: tek renkli alan (karşılama kutusu) öne çıksın */
+  --side: rgba(7, 10, 34, 0.72);
+  --surface: rgba(22, 27, 80, 0.52);
+  --surface-solid: #131949;
+  --surface-2: rgba(70, 80, 160, 0.24);
+  --border: rgba(190, 198, 255, 0.14);
+  --hover: rgba(196, 204, 255, 0.07);
+
+  --accent: #82d6b0; --accent-soft: rgba(130, 214, 176, 0.16); --accent-ink: #aee8cb;
+  --pink:   #f0a3bc; --pink-soft:   rgba(240, 163, 188, 0.17); --pink-ink:   #f8c7d7;
+  --violet: #b0a0f2; --violet-soft: rgba(176, 160, 242, 0.19); --violet-ink: #d0c7f8;
+  --mint:  #82d6b0; --mint-soft:  rgba(130, 214, 176, 0.16); --mint-ink:  #aee8cb;
+  --amber: #d9a584; --amber-soft: rgba(217, 165, 132, 0.16); --amber-ink: #ecc4a8;
+  --coral: #ee9f96; --coral-soft: rgba(238, 159, 150, 0.16); --coral-ink: #f7c4be;
+  --sky:   #8fb2f2; --sky-soft:   rgba(143, 178, 242, 0.17); --sky-ink:   #b8cff7;
+
+  --btn-from: #6fc3a2; --btn-to: #8f7ee0; --on-accent: #131846;
+  --on-tone: #131846;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 14px 34px rgba(8, 10, 50, 0.38);
+  --shadow-lg: 0 30px 80px rgba(6, 8, 40, 0.6);
+  --grain-opacity: 0.04;
+}
+
+/* ============ AÇIK: sıcak lavanta grisi, aynı renk ailesi ============ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #221e30;
+  --muted: #645d76;
+  --faint: #9c96ab;
+  --bg: #f1eef3;
+  --bg-image:
+    radial-gradient(800px 520px at 6% -6%, rgba(166, 152, 214, 0.26), transparent 62%),
+    radial-gradient(700px 500px at 100% 8%, rgba(226, 160, 179, 0.22), transparent 60%),
+    radial-gradient(760px 560px at 72% 108%, rgba(134, 199, 168, 0.26), transparent 62%),
+    linear-gradient(170deg, #f4f1f6 0%, #ece8f0 100%);
+  --side: rgba(251, 249, 252, 0.8);
+  --surface: rgba(255, 255, 255, 0.74);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(118, 100, 170, 0.07);
+  --border: rgba(70, 58, 110, 0.13);
+  --hover: rgba(70, 58, 110, 0.06);
+
+  --accent: #2f7a60; --accent-soft: rgba(47, 122, 96, 0.11); --accent-ink: #1f5a46;
+  --pink:   #b9607a; --pink-soft:   rgba(185, 96, 122, 0.12); --pink-ink:   #8f4259;
+  --violet: #75649f; --violet-soft: rgba(117, 100, 159, 0.13); --violet-ink: #54447f;
+  --mint:  #3f8f70; --mint-soft:  rgba(63, 143, 112, 0.12); --mint-ink:  #2b6e54;
+  --amber: #a8683f; --amber-soft: rgba(168, 104, 63, 0.13); --amber-ink: #7a4524;
+  --coral: #b84f48; --coral-soft: rgba(184, 79, 72, 0.11); --coral-ink: #8d342e;
+  --sky:   #4f7fb0; --sky-soft:   rgba(79, 127, 176, 0.11); --sky-ink:   #365f8a;
+
+  --btn-from: #3a8f72; --btn-to: #75649f; --on-accent: #ffffff;
+  --on-tone: #ffffff;
+  --shadow: 0 1px 2px rgba(40, 30, 80, 0.05), 0 12px 30px rgba(60, 45, 110, 0.09);
+  --shadow-lg: 0 30px 80px rgba(30, 20, 70, 0.28);
+  --grain-opacity: 0;
+}
+
+.tone-accent { --t: var(--accent); --t-soft: var(--accent-soft); --t-ink: var(--accent-ink); }
+.tone-coral  { --t: var(--coral);  --t-soft: var(--coral-soft);  --t-ink: var(--coral-ink); }
+.tone-mint   { --t: var(--mint);   --t-soft: var(--mint-soft);   --t-ink: var(--mint-ink); }
+.tone-amber  { --t: var(--amber);  --t-soft: var(--amber-soft);  --t-ink: var(--amber-ink); }
+.tone-sky    { --t: var(--sky);    --t-soft: var(--sky-soft);    --t-ink: var(--sky-ink); }
+.tone-pink   { --t: var(--pink);   --t-soft: var(--pink-soft);   --t-ink: var(--pink-ink); }
+.tone-violet { --t: var(--violet); --t-soft: var(--violet-soft); --t-ink: var(--violet-ink); }
