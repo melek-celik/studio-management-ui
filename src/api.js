@@ -68,13 +68,16 @@ export const api = {
 
   // Seçim listeleri (salon, eğitmen, ders türü)
   rooms: () => request("GET", "/api/rooms"),
-  createRoom: (name) => request("POST", "/api/rooms", { name }),
+  createRoom: (name, capacity) => request("POST", "/api/rooms", { name, capacity }),
+  updateRoom: (id, name, capacity) => request("PUT", `/api/rooms/${id}`, { name, capacity }),
   deleteRoom: (id) => request("DELETE", `/api/rooms/${id}`),
   trainers: () => request("GET", "/api/trainers"),
   createTrainer: (name, hourlyFee) => request("POST", "/api/trainers", { name, hourlyFee }),
+  updateTrainer: (id, name) => request("PUT", `/api/trainers/${id}`, { name }),
   deleteTrainer: (id) => request("DELETE", `/api/trainers/${id}`),
   lessonTypes: () => request("GET", "/api/lesson-types"),
   createLessonType: (name) => request("POST", "/api/lesson-types", { name }),
+  updateLessonType: (id, name) => request("PUT", `/api/lesson-types/${id}`, { name }),
   deleteLessonType: (id) => request("DELETE", `/api/lesson-types/${id}`),
   trainerFee: (id) => request("GET", `/api/trainers/${id}/fee`),
   updateTrainerFee: (id, hourlyFee) => request("PUT", `/api/trainers/${id}/fee`, { hourlyFee }),
@@ -90,10 +93,35 @@ export const api = {
   createMember: (name) => request("POST", "/api/members", { name }),
   updateMember: (id, name) => request("PUT", `/api/members/${id}`, { name }),
   deleteMember: (id) => request("DELETE", `/api/members/${id}`),
+  member: (id) => request("GET", `/api/members/${id}`),
+  memberDues: (id) => request("GET", `/api/members/${id}/dues`),
   memberLessons: (id) => request("GET", `/api/members/${id}/lessons`),
   updateMemberLessons: (id, lessonTypeIds) => request("PUT", `/api/members/${id}/lessons`, { lessonTypeIds }),
   monthlyFee: (id) => request("GET", `/api/members/${id}/monthly-fee`),
   updateMonthlyFee: (id, monthlyFee) => request("PUT", `/api/members/${id}/monthly-fee`, { monthlyFee }),
   due: (id, period) => request("GET", `/api/members/${id}/dues/${period}`),
-  updateDue: (id, period, { amount, isPaid }) => request("PUT", `/api/members/${id}/dues/${period}`, { amount, isPaid }),
+  updateDue: (id, period, { amount, isPaid, dueDate }) => request("PUT", `/api/members/${id}/dues/${period}`, { amount, isPaid, dueDate }),
+  deleteDue: (id, period) => request("DELETE", `/api/members/${id}/dues/${period}`),
+  dues: (period) => request("GET", `/api/dues/${period}`),
+
+  // Ders kayıtları (üye - oturum). Kontenjan doluysa durum "Waitlisted" olur.
+  registrations: () => request("GET", "/api/registrations"),
+  register: (memberId, sessionId, waitlistOnly = false) => request("POST", "/api/registrations", { memberId, sessionId, waitlistOnly }),
+  unregister: (sessionId, memberId) => request("DELETE", `/api/sessions/${sessionId}/members/${memberId}`),
+
+  // Ekipman ve duyurular (kendi katkım)
+  equipment: () => request("GET", "/api/equipment"),
+  createEquipment: (data) => request("POST", "/api/equipment", data),
+  updateEquipment: (id, data) => request("PUT", `/api/equipment/${id}`, data),
+  deleteEquipment: (id) => request("DELETE", `/api/equipment/${id}`),
+  announcements: () => request("GET", "/api/announcements"),
+  createAnnouncement: (data) => request("POST", "/api/announcements", data),
+  updateAnnouncement: (id, data) => request("PUT", `/api/announcements/${id}`, data),
+  deleteAnnouncement: (id) => request("DELETE", `/api/announcements/${id}`),
+
+  // Doluluk raporu: oturum başına kontenjan / kayıtlı / bekleyen
+  occupancy: () => request("GET", "/api/reports/occupancy"),
+
+  // Raporlar: toplamlar API'de hesaplanır. type: weekly | monthly
+  collections: (type, date) => request("GET", `/api/reports/collections${query({ type, date })}`),
 };

@@ -1,18 +1,18 @@
 // ---------------------------------------------------------------------------
 // Form doğrulama: kurallar API'dekiyle (InputRules.cs) aynıdır.
 //  - Kişi adı (üye, eğitmen): yalnızca harf. Rakam ve özel karakter yok.
-//  - Salon / ders adı: harf ve rakam serbest ("Salon 1"), en az bir harf şart.
+//  - Salon / ders türü / ekipman adı: yalnızca harf (rakam yok).
 //  - Para: sayı, 0 - 1.000.000, en fazla iki ondalık basamak.
 // İki katmanlı koruma: (1) kullanıcı yazarken geçersiz karakter silinir (filterInput),
 // (2) gönderirken kural kontrol edilir (check...). API de aynı kuralı bir kez daha uygular.
 // ---------------------------------------------------------------------------
 const PERSON = /^\p{L}+(?:[ '’.-]+\p{L}+)*$/u;
-const LABEL = /^(?=.*\p{L})[\p{L}\d]+(?:[ '’.&/-]+[\p{L}\d]+)*$/u;
+const LABEL = /^\p{L}+(?:[ '’.&/-]+\p{L}+)*$/u;
 
 // Yazarken geçersiz karakterleri ayıklar.
 export const clean = {
   person: (v) => v.replace(/[^\p{L} '’.-]/gu, "").replace(/ {2,}/g, " "),
-  label: (v) => v.replace(/[^\p{L}\d '’.&/-]/gu, "").replace(/ {2,}/g, " "),
+  label: (v) => v.replace(/[^\p{L} '’.&/-]/gu, "").replace(/ {2,}/g, " "),
   money: (v) => {
     let t = v.replace(",", ".").replace(/[^\d.]/g, "");
     const dot = t.indexOf(".");
@@ -42,7 +42,7 @@ export const checkPerson = (value, field = "Ad") => {
 export const checkLabel = (value, field = "Ad") => {
   const t = (value ?? "").trim();
   if (t.length < 2 || t.length > 100) return `${field} boş olamaz; 2-100 karakter olmalıdır.`;
-  if (!LABEL.test(t)) return `${field} yalnızca harf, rakam ve boşluk içerebilir; en az bir harf içermelidir.`;
+  if (!LABEL.test(t)) return `${field} yalnızca harf içermelidir; rakam ve özel karakter kullanılamaz.`;
   return "";
 };
 export const checkMoney = (value, field = "Tutar") => {
@@ -61,6 +61,7 @@ export const checkText = (value, field, max) => {
   const t = (value ?? "").trim();
   if (t.length < 2) return `${field} boş olamaz.`;
   if (t.length > max) return `${field} en fazla ${max} karakter olabilir.`;
+  if (!/\p{L}/u.test(t)) return `${field} yalnızca rakamlardan oluşamaz; en az bir harf içermelidir.`;
   return "";
 };
 

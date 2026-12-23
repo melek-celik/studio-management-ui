@@ -1,8 +1,8 @@
 export const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 export const DAYS_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 export const TONES = ["accent", "coral", "mint", "amber", "sky", "pink"];
-export const TONE_LABELS = { accent: "Zümrüt", coral: "Mercan", mint: "Nane", amber: "Amber", sky: "Mavi", pink: "Pudra gülü" };
-export const TONE_HEX = { accent: "#3d7c63", coral: "#bf5149", mint: "#5aa583", amber: "#c4902f", sky: "#6a95bd", pink: "#c47489" };
+export const TONE_LABELS = { accent: "Zümrüt", coral: "Mercan", mint: "Nane", amber: "Şeftali", sky: "Mavi", pink: "Pudra gülü" };
+export const TONE_HEX = { accent: "#3d7c63", coral: "#bf5149", mint: "#5aa583", amber: "#cf9a76", sky: "#6a95bd", pink: "#c47489" };
 
 export const toneByIndex = (i) => TONES[i % TONES.length];
 
