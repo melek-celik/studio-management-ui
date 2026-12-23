@@ -5,6 +5,8 @@ import ApiBoundary from "../components/ApiBoundary.jsx";
 import ConfirmModal from "../components/ConfirmModal.jsx";
 import Icon from "../components/Icon.jsx";
 import { SessionFormModal } from "../components/ApiForms.jsx";
+import WeekBoard from "../components/WeekBoard.jsx";
+import { addDays, mondayOf, toSlot } from "../utils/occupancy.js";
 import { api } from "../api.js";
 import useApiData from "../hooks/useApiData.js";
 import useStudio from "../state/useStudio.js";
@@ -18,6 +20,10 @@ export default function SchedulePage() {
   const [date, setDate] = useState("");
   const [roomId, setRoomId] = useState("");
   const [modal, setModal] = useState(null); // "new" | oturum nesnesi
+  const [view, setView] = useState("list"); // list | week
+  const [weekDate, setWeekDate] = useState(new Date().toLocaleDateString("sv-SE"));
+  const occupancy = useApiData(() => api.occupancy());
+  const reloadAll = () => { res.reload(); occupancy.reload(); };
   const rooms = useApiData(() => api.rooms());
   const res = useApiData(() => api.sessions({ date, roomId }), [date, roomId]);
 
@@ -40,7 +46,29 @@ export default function SchedulePage() {
       <PageHeader tone="sky" eyebrow="Günlük işler" title="Ders Programı" text="Oturumları tarihe ve salona göre süzün, yeni oturum ekleyin veya düzenleyin."
         actions={<button type="button" className="btn btn-primary" onClick={() => setModal("new")}><Icon name="plus" size={18} />Yeni oturum</button>} />
 
-      <section className="card">
+      <div className="tabs tabs-inline" style={{ marginBottom: 16 }}>
+        <button type="button" className={view === "list" ? "tab active" : "tab"} onClick={() => setView("list")}>Liste</button>
+        <button type="button" className={view === "week" ? "tab active" : "tab"} onClick={() => setView("week")}>Haftalık takvim</button>
+      </div>
+
+      {view === "week" && (
+        <section className="card">
+          <div className="filters">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWeekDate(addDays(weekDate, -7))}>← Önceki hafta</button>
+            <label className="field field-inline"><span>Hafta</span><input type="date" value={weekDate} onChange={(e) => e.target.value && setWeekDate(e.target.value)} /></label>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWeekDate(addDays(weekDate, 7))}>Sonraki hafta →</button>
+          </div>
+          <ApiBoundary res={occupancy}>
+            {(list) => {
+              const monday = mondayOf(weekDate);
+              const slots = list.filter((o) => o.date >= monday && o.date <= addDays(monday, 6)).map(toSlot);
+              return <WeekBoard slots={slots} monday={monday} isCurrentWeek={monday === mondayOf(new Date().toLocaleDateString("sv-SE"))} />;
+            }}
+          </ApiBoundary>
+        </section>
+      )}
+
+      {view === "list" && <section className="card">
         <div className="filters">
           <label className="field field-inline"><span>Tarih</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label className="field field-inline"><span>Salon</span>
@@ -59,13 +87,13 @@ export default function SchedulePage() {
             </>
           )}
         </ApiBoundary>
-      </section>
+      </section>}
 
-      {modal === "new" && <SessionFormModal onClose={() => setModal(null)} onSaved={res.reload} />}
-      {modal && modal !== "new" && <SessionFormModal session={modal} onClose={() => setModal(null)} onSaved={res.reload} />}
+      {modal === "new" && <SessionFormModal onClose={() => setModal(null)} onSaved={reloadAll} />}
+      {modal && modal !== "new" && <SessionFormModal session={modal} onClose={() => setModal(null)} onSaved={reloadAll} />}
       {removing && (
-        <ConfirmModal title="Oturum silinsin mi?" text={`${longDay(removing.date)} ${removing.time.replace(".", ":")} · ${removing.lesson} · ${removing.room}. Bu işlem geri alınamaz (DELETE /api/sessions/{id}).`}
-          onConfirm={async () => { await api.deleteSession(removing.id); notify("Oturum silindi", "coral"); res.reload(); }}
+        <ConfirmModal title="Oturum silinsin mi?" text={`${longDay(removing.date)} ${removing.time.replace(".", ":")} · ${removing.lesson} · ${removing.room}. Bu işlem geri alınamaz.`}
+          onConfirm={async () => { await api.deleteSession(removing.id); notify("Oturum silindi", "coral"); reloadAll(); }}
           onClose={() => setRemoving(null)} />
       )}
     </>

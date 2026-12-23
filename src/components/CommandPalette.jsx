@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { navItems } from "../data/navigation.js";
-import useStudio from "../state/useStudio.js";
+import { api } from "../api.js";
 import Icon from "./Icon.jsx";
 
-// Ctrl+K ile açılan hızlı arama: sayfalar, üyeler, eğitmenler ve ders türleri tek yerden bulunur.
+// Ctrl+K ile açılan hızlı arama: sayfalar, üyeler, eğitmenler ve ders türleri. Veri API'den (üye, eğitmen, ders türü listeleri) gelir.
 export default function CommandPalette({ onClose }) {
-  const { members, trainers, lessonTypes, openProfile } = useStudio();
+  const [data, setData] = useState({ members: [], trainers: [], lessonTypes: [] });
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef(null);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    inputRef.current?.focus();
+    Promise.all([api.members(), api.trainers(), api.lessonTypes()])
+      .then(([members, trainers, lessonTypes]) => setData({ members, trainers, lessonTypes }))
+      .catch(() => {});
+  }, []);
 
   const q = query.trim().toLocaleLowerCase("tr-TR");
   const match = (text) => text.toLocaleLowerCase("tr-TR").includes(q);
@@ -18,9 +24,9 @@ export default function CommandPalette({ onClose }) {
 
   const items = [
     ...navItems.filter((i) => !q || match(i.label)).map((i) => ({ key: `p-${i.id}`, group: "Sayfalar", label: i.label, hint: "Sayfaya git", icon: i.icon, tone: i.tone, run: go(i.id) })),
-    ...(q ? members.filter((m) => match(m.name)).slice(0, 5).map((m) => ({ key: m.id, group: "Üyeler", label: m.name, hint: "Profili aç", icon: "user", tone: "coral", run: () => openProfile(m.id) })) : []),
-    ...(q ? trainers.filter((t) => match(t.name) || match(t.specialty)).slice(0, 3).map((t) => ({ key: t.id, group: "Eğitmenler", label: t.name, hint: t.specialty, icon: "user", tone: "pink", run: go("trainers") })) : []),
-    ...(q ? lessonTypes.filter((l) => match(l.name)).slice(0, 3).map((l) => ({ key: l.id, group: "Ders türleri", label: l.name, hint: `${l.duration} dk`, icon: "book", tone: l.tone, run: go("lessons") })) : []),
+    ...(q ? data.members.filter((m) => match(m.name)).slice(0, 5).map((m) => ({ key: `m-${m.id}`, group: "Üyeler", label: m.name, hint: `Üye No ${m.id}`, icon: "user", tone: "coral", run: go("members") })) : []),
+    ...(q ? data.trainers.filter((t) => match(t.name)).slice(0, 3).map((t) => ({ key: `t-${t.id}`, group: "Eğitmenler", label: t.name, hint: "Eğitmenler", icon: "user", tone: "pink", run: go("trainers") })) : []),
+    ...(q ? data.lessonTypes.filter((l) => match(l.name)).slice(0, 3).map((l) => ({ key: `l-${l.id}`, group: "Ders türleri", label: l.name, hint: "Ders türleri", icon: "book", tone: "sky", run: go("lessons") })) : []),
   ].slice(0, 9);
 
   const choose = (item) => { item.run(); onClose(); };
@@ -31,7 +37,7 @@ export default function CommandPalette({ onClose }) {
     else if (e.key === "Escape") onClose();
   };
 
-  return (
+  return createPortal(
     <div className="overlay palette-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Hızlı arama">
         <label className="palette-input">
@@ -56,6 +62,7 @@ export default function CommandPalette({ onClose }) {
         </ul>
         <div className="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> gez</span><span><kbd>Enter</kbd> aç</span></div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
