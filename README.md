@@ -1,106 +1,46 @@
-# MOVA Studio Yönetim Paneli (UI)
+# Studio Management UI
 
-- Hazırlayan: MELEK ÇELİK
-- Ders: BPR215 İnternet Programcılığı I ve Yazılım Mimarisi
-- Kullanıcı: Stüdyo yöneticisi
-- API (backend) reposu: https://github.com/melek-celik/studio-management-api
+**Konu:** MOVA Studio yönetim paneli. Stüdyo yöneticisi üyeleri, salonları, eğitmenleri, ders türlerini, ders programını, ders kayıtlarını (bekleme listesiyle), aidatları, ekipmanı ve duyuruları yönetir; haftalık/aylık tahsilat ve doluluk raporlarını görür. Arayüz **React + Vite** ile yazılmıştır ve veriyi **yalnızca kendi çalıştırdığınız API'den** alır. Supabase'e arayüzden doğrudan bağlanılmaz.
 
-MOVA Studio, spor, dans ve sağlıklı yaşamı bir araya getiren modern bir stüdyodur.
-Bu React paneli, stüdyo yöneticisinin salonları, eğitmenleri, üyeleri, oturumları ve
-aidatları yönetmesini sağlar. Veriler ayrı bir **.NET Web API**'den (ikinci repo) gelir.
+İlişkili repo: **Studio Management API** (.NET). Hocanın başlangıç README'si: [`docs/BASLANGIC-README.md`](docs/BASLANGIC-README.md).
 
-## Salonlar ve dersler
+## Başlangıç reposu ve katkılarım
 
-- Reformer Salonu: Reformer Pilates, Mat Pilates.
-- Hareket Salonu: Zumba, Hip Hop, Dans Fitness.
-- Denge Salonu: Yoga, Hatha Yoga, Meditasyon.
+**Başlangıç: `studio-management-ui-v24` (hazır gelen kısımlar)**
+- `DashboardLayout`, `Sidebar`, açık/koyu tema, `DataTable`, `Modal`, `ConfirmModal`, `ApiBoundary` (yükleniyor/hata/boş durumları), `useApiData`, `api.js` servis dosyası
+- Genel Bakış, Üyeler (liste, ekle, düzenle, sil), Ders Programı (liste, ekle, düzenle, sil), Salonlar / Eğitmenler / Ders Türleri (liste, ekle, sil; eğitmen ücreti)
+- Form doğrulama yardımcıları (`utils/validate.js`)
+- Ders Kayıtları, Bekleme Listesi, Raporlar, Ekipman, Duyurular ekranları, haftalık takvim, Ctrl+K araması, bildirim zili ve grafikler hazır geliyordu ama **sahte (statik) veriyle** çalışıyordu
+
+**Benim eklediklerim ve değiştirdiklerim**
+- **Ders Kayıtları** ve **Bekleme Listesi** gerçek API'ye bağlandı: yeni kayıt, kayıt kaldırma (yalnızca kayıt silinir), kontenjan dolunca otomatik bekleme, bekleme listesine ekleme (oturumda yer varsa uyarı), durum sekmeleri.
+- **Aidatlar:** tek istekle dönem listesi, aidat ekleme/düzenleme (tutar + son ödeme tarihi), ödendi/bekliyor, **silme**.
+- **Raporlar:** haftalık/aylık tahsilat ile bekleyen tutar ayrı (API'de hesaplanır), **CSV (Excel) dışa aktarma**, yoğunluk haritası ve grafikler gerçek veriye bağlandı.
+- **Düzenleme formları:** salon (kontenjanla), eğitmen, ders türü.
+- **Üye detay sayfası** (`#members/5`): adres parametresi `useHashRoute` ile okunur, `App.jsx` sayfaya `memberId` olarak gönderir.
+- **Ek geliştirmelerim:** Hazır gelen Ekipman ve Duyurular ekranları veritabanına bağlı CRUD'a çevrildi; haftalık takvim, Ctrl+K araması ve bildirimler API verisiyle çalışır hale getirildi.
+- Sahte veri dosyası kaldırıldı. `StudioProvider` yalnızca bildirimleri (toast) tutar. Pencereler `createPortal` ile en üst katmanda açılır.
+
+## Klasör yapısı
+```
+src/
+  Layouts/DashboardLayout.jsx   ortak yerleşim (Sidebar + Toolbar + sayfa)
+  pages/                        her ekran ayrı sayfa (MembersPage, BookingsPage, ReportsPage ...)
+  components/                   tekrar kullanılan bileşenler (Sidebar, DataTable, ConfirmModal, ApiForms ...)
+  api.js                        tüm API çağrıları tek servis dosyasında
+  hooks/                        useApiData (yükleniyor/hata), useHashRoute (sayfa + parametre)
+  utils/validate.js             form doğrulama (API'deki InputRules ile aynı kurallar)
+```
+- **Sayfa geçişi ve parametre:** adres `#sayfa` veya `#sayfa/parametre` biçimindedir. `#members/5` üye detayını açar; `5` değeri `useHashRoute.js` içinde okunur ve `App.jsx` tarafından `MemberDetailPage`'e gönderilir.
+- **Silme akışı:** Sil -> `ConfirmModal` ("emin misin?") -> `api.deleteXxx` -> başarılıysa liste API'den yeniden okunur; hata olursa pencerede nedeni yazılır.
 
 ## Çalıştırma
+1. API'yi başlatın (API reposundaki README): `dotnet run --launch-profile http` (http://localhost:5050).
+2. Bu klasörde `.env.local` oluşturun: `VITE_API_URL=http://localhost:5050` (örnek: `.env.example`).
+3. `npm install` ve `npm run dev`; tarayıcıda http://localhost:5173 açın.
 
-Önce API'yi başlatın (API reposundaki README): `dotnet run --launch-profile http`
-Bu adres `http://localhost:5050` olur. Sonra bu klasörde:
+Supabase ayarı yalnızca API tarafındadır (API README'sine bakın).
 
-```sh
-npm install
-copy .env.example .env.local     # Mac/Linux: cp .env.example .env.local
-npm run dev                      # http://localhost:5173
-```
-
-- `.env.local` içinde `VITE_API_URL=http://localhost:5050` bulunmalıdır (HTTPS değil, sonunda `/` yok).
-- Arayüz mutlaka `http://localhost:5173` adresinden açılmalıdır. API'nin CORS izni bu adres içindir;
-  `127.0.0.1` farklı bir origin sayılır ve istekler engellenir.
-- API kapalıysa sayfalarda "Veriler alınamadı" kartı ve "Tekrar dene" düğmesi görünür.
-
-## İsteğin yolculuğu (UI → API)
-
-```text
-Sayfa (ör. MembersPage) → src/api.js (api.createMember) → fetch → API
-  → MembersController → MemberService → IStudioRepository → JSON yanıt
-  → api.js yanıtı çözer (başarısızsa hata fırlatır) → sayfa yeniden çizilir
-```
-
-`src/api.js` tek giriş noktasıdır: adresi (`VITE_API_URL`), başlıkları (`Content-Type: application/json`),
-payload'ı (POST/PUT gövdesi) ve hata biçimini (400, 404, 503) burada yönetilir.
-
-## Ekran → servis eşlemesi
-
-| Ekran / işlem | HTTP | Endpoint | Payload |
-|---|---|---|---|
-| Genel Bakış kartları | GET | `/api/dashboard/summary` | yok |
-| Bugünün ders programı | GET | `/api/sessions/today` | yok |
-| Salonlar (liste / ekle / sil) | GET / POST / DELETE | `/api/rooms`, `/api/rooms/{id}` | POST: `{ "name": "Salon 4" }` |
-| Eğitmenler (liste / ekle / sil) | GET / POST / DELETE | `/api/trainers`, `/api/trainers/{id}` | POST: `{ "name": "Elif", "hourlyFee": 600 }` |
-| Eğitmen ücreti (görüntüle / kaydet) | GET / PUT | `/api/trainers/{id}/fee` | `{ "hourlyFee": 650 }` |
-| Ders türleri (liste / ekle / sil) | GET / POST / DELETE | `/api/lesson-types`, `/api/lesson-types/{id}` | POST: `{ "name": "Hatha Yoga" }` |
-| Ders programı (filtreli liste) | GET | `/api/sessions?date=&roomId=` | yok |
-| Yeni oturum / düzenle / sil | POST / PUT / DELETE | `/api/sessions`, `/api/sessions/{id}` | `{ "date", "time": "17.00", "lessonTypeId", "roomId", "trainerId" }` |
-| Üye listesi | GET | `/api/members` | yok |
-| Yeni üye | POST | `/api/members` | `{ "name": "Elif Demir" }` |
-| Üye adını kaydet / üyeyi sil | PUT / DELETE | `/api/members/{id}` | PUT: `{ "name": "..." }` |
-| Üyenin dersleri (checkbox) | GET / PUT | `/api/members/{id}/lessons` | `{ "lessonTypeIds": [1, 3] }` |
-| Aylık aidat | GET / PUT | `/api/members/{id}/monthly-fee` | `{ "monthlyFee": 2200 }` |
-| Dönem ödemesi ("Ödendi" kutusu) | GET / PUT | `/api/members/{id}/dues/{yyyy-MM}` | `{ "amount": 1800, "isPaid": true }` |
-
-Silme işlemleri (DELETE) API'de 204 No Content döner; kayıt kullanımdaysa 409 Conflict döner ve mesaj onay penceresinde gösterilir.
-
-Ders Kayıtları, Bekleme Listesi, Ekipman, Duyurular ve Raporlar sayfalarının API'de karşılığı yoktur;
-yerel örnek veriyle çalışır.
-
-## Form doğrulaması
-
-Kurallar API ile aynıdır (`src/utils/validate.js` ↔ API `InputRules.cs`). İki katmanlıdır:
-yazarken geçersiz karakter silinir (isim alanına rakam, sayı alanına harf yazılamaz), gönderirken kural
-yeniden kontrol edilir ve hata formda gösterilir. API aynı kuralı bir kez daha uygular.
-
-- Kişi adı (üye, eğitmen): yalnızca harf.
-- Salon / ders türü / ekipman adı: harf ve rakam, en az bir harf.
-- Ücret ve aidat: sayı, 0 - 1.000.000, en fazla iki ondalık basamak. Adet: tam sayı.
-
-## İstekleri izleme
-
-İstekler tarayıcıda **F12 → Network (Ağ) → Fetch/XHR** sekmesinde görülür: adres, metot, durum kodu
-(200 OK, 201 Created, 204 No Content, 400 Bad Request, 404 Not Found, 409 Conflict), istek başlıkları (headers),
-payload ve yanıt. GET isteklerinde payload yoktur; POST ve PUT'ta JSON gövde gönderilir.
-
-## Klasörler
-
-```text
-src/api.js            API çağrıları (fetch), hata ve günlük kaydı
-src/hooks/            useApiData (veri yükleme), useTheme, useHashRoute ...
-src/components/       Yeniden kullanılan parçalar (ApiForms, ApiBoundary, ConfirmModal, DataTable, Modal ...)
-src/pages/            Sayfalar (HomePage, MembersPage, SchedulePage, PaymentsPage ...)
-src/Layouts/          Menü + üst çubuk + içerik çerçevesi
-src/styles/           Renk ve yazı tipi değişkenleri (studio-theme.css)
-```
-
-## Teknik bilgiler
-
-- Node.js: 24.0.0 | npm: 11.3.0
-- react: 19.2.9 | react-dom: 19.2.9
-- vite: 8.3.6 | @vitejs/plugin-react: 6.3.0
-- Dil ve stil: JavaScript, JSX, CSS (duyarlı tasarım: 1100 / 900 / 700 / 520 px kırılımları)
-- Branch'ler: main, developer
-
-## Sunum sonrası değişiklikler
-
-<!-- Sunumdan sonra eklediğiniz veya düzelttiğiniz kısımları buraya yazın. -->
+## Doğrulama ve test
+- Boş veya geçersiz alanlar gönderilmeden formda engellenir ve nedeni gösterilir; API de aynı kuralları uygular ve 400/409 mesajı arayüzde gösterilir.
+- Elle test: işlemi arayüzden yapın, F12 -> Network'te isteği görün, Swagger'da aynı işlemi deneyin, Supabase'de kaydı kontrol edin.
